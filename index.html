@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyper Space Cooking Dash</title>
+    <style>
+        :root {
+            --bg-dark: #03010c;
+            --cyan: #00ffff;
+            --pink: #ff007f;
+            --yellow: #ffff00;
+            --purple: #160033;
+            --neon-green: #39ff14;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0e0024 0%, var(--bg-dark) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--cyan);
+            text-shadow: 0 0 10px var(--cyan), 0 0 20px var(--pink);
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--neon-green);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Nav Deck Layout */
+        nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 95%;
+        }
+
+        .tab-btn {
+            background: var(--purple);
+            border: 2px solid var(--pink);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .tab-btn:hover, .tab-btn.active-tab {
+            background: var(--pink);
+            box-shadow: 0 0 15px var(--pink);
+            transform: scale(1.1) translateY(-2px);
+            color: black;
+        }
+
+        main {
+            width: 100%;
+            max-width: 460px;
+            padding: 10px;
+        }
+
+        .deck-panel {
+            display: none;
+            background: rgba(22, 0, 51, 0.85);
+            border: 3px solid var(--cyan);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .deck-panel.active-tab {
+            display: block;
+            animation: warpDrive 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes warpDrive {
+            from { transform: scale(0.7) cubic-bezier(0.1, 0.8, 0.3, 1); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 2px solid var(--yellow);
+            color: var(--yellow);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+
+        .action-btn:hover {
+            background: var(--yellow);
+            color: black;
+            box-shadow: 0 0 20px var(--yellow);
+            transform: scale(1.05);
+        }
+
+        /* 1. FLASHCARDS (UPDATED FOR REVERSE VIEW) */
+        .card-view {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            perspective: 1000px;
+        }
+
+        .card-rotator {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s;
+            cursor: pointer;
+        }
+
+        /* Rotates to reveal the front side */
+        .card-rotator.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+        }
+
+        /* Back side appears first now */
+        .card-back-first {
+            background: #2b0054;
+            color: var(--yellow);
+            font-size: 1.1rem;
+            padding: 10px;
+            border: 2px solid var(--pink);
+        }
+
+        /* Front side with image is hidden on the back flip position */
+        .card-front-hidden {
+            transform: rotateY(180deg);
+            font-size: 4.5rem;
+            border: 2px solid var(--cyan);
+            background: #0f001f;
+        }
+
+        /* 2. SHIELD SYSTEM (VS MODE) */
+        .shield-chamber {
+            background: #04010a;
+            border: 2px solid var(--pink);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .shield-monitor {
+            background: #110022;
+            border: 1px dashed var(--cyan);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0,255,255,0.2);
+        }
+
+        .incoming-meteor-box {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff0055, #3a0066);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px var(--pink);
+            margin: 10px 0;
+            animation: pulseMeteor 1.5s infinite alternate;
+        }
+
+        @keyframes pulseMeteor {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        .defense-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .defense-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid white;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .btn-defend {
+            background: #440000;
+            border-color: #ff3333;
+        }
+        .btn-defend:hover {
+            background: #ff3333;
+            box-shadow: 0 0 15px #ff3333;
+            color: black;
+        }
+
+        .btn-absorb {
+            background: #004422;
+            border-color: var(--neon-green);
+        }
+        .btn-absorb:hover {
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+            color: black;
+        }
+
+        /* 3. QUIZ */
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quiz-option {
+            background: #110022;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 15px var(--pink);
+            transform: scale(1.02);
+        }
+
+        /* 4. HYPER SPACE DASH GAME */
+        .dash-arena {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(#04000d, #120026);
+            border: 3px solid var(--cyan);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .dash-floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(90deg, var(--pink), var(--pink) 15px, #000 15px, #000 30px);
+        }
+
+        .dash-rocket {
+            position: absolute;
+            left: 50px;
+            bottom: 20px;
+            font-size: 2rem;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dash-obstacle {
+            position: absolute;
+            bottom: 20px;
+            right: -200px;
+            background: #000;
+            border: 2px solid var(--yellow);
+            box-shadow: 0 0 12px var(--yellow);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .game-hud-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            padding: 0 5px;
+        }
+
+        #dash-score-val { color: var(--cyan); }
+        #dash-combo-val { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+
+        /* Feedback Toast */
+        .feedback-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            z-index: 9999;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feedback-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>METEOR KITCHEN DECK</h1>
+        <p>Tactical Culinary Space Training</p>
+    </header>
+
+    <nav>
+        <div class="tab-btn active-tab" onclick="switchDeck('deck-cards', this)">🚀 CARDS</div>
+        <div class="tab-btn" onclick="switchDeck('deck-vs', this)">🛡️ DEFENSE VS</div>
+        <div class="tab-btn" onclick="switchDeck('deck-quiz', this)">🛸 QUIZ</div>
+        <div class="tab-btn" onclick="switchDeck('deck-game', this)">⚡ HYPER DASH</div>
+    </nav>
+
+    <main>
+        <section id="deck-cards" class="deck-panel active-tab">
+            <h2 id="card-term" style="color: var(--cyan)">CHOP</h2>
+            <div class="card-view" onclick="rotateCard()">
+                <div class="card-rotator" id="card-mesh">
+                    <div class="card-side card-back-first">💡 Tap to reveal the secret technique!</div>
+                    <div class="card-side card-front-hidden" id="card-art">🔪</div>
+                </div>
+            </div>
+            <p id="card-explanation" style="min-height: 40px; margin-bottom: 5px;">To cut food into small pieces with a sharp knife.</p>
+            <p id="card-usage" style="color: var(--yellow); font-style: italic; font-size: 0.9rem;"></p>
+            <button class="action-btn" onclick="advanceCardDeck()">Next Sector ➔</button>
+        </section>
+
+        <section id="deck-vs" class="deck-panel">
+            <h2>Meteor Shield Core</h2>
+            <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 10px;">Is the incoming meteor word a match for your active kitchen tool?</p>
+            
+            <div class="shield-chamber">
+                <div class="shield-monitor">
+                    Ship Weapon: <strong id="vs-ship-tool" style="color: var(--cyan);">---</strong>
+                </div>
+                
+                <div style="font-size: 0.8rem; color: #888;">INCOMING THREAT:</div>
+                <div class="incoming-meteor-box" id="vs-meteor-word">???</div>
+                
+                <div class="defense-controls" style="margin-top: 15px;">
+                    <button class="defense-btn btn-defend" onclick="handleDefenseInput(false)">❌ DEFEND<br><small>(Mismatch)</small></button>
+                    <button class="defense-btn btn-absorb" onclick="handleDefenseInput(true)">🟩 ABSORB<br><small>(It Matches!)</small></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="deck-quiz" class="deck-panel">
+            <h2>Nebula System Exam</h2>
+            <p id="quiz-question-display" style="margin: 12px 0; font-size: 1rem;"></p>
+            <div class="quiz-container" id="quiz-options-root"></div>
+        </section>
+
+        <section id="deck-game" class="deck-panel">
+            <div class="game-hud-row">
+                <div>Score: <span id="dash-score-val">0</span></div>
+                <div>Combo: <span id="dash-combo-val">0x</span></div>
+            </div>
+            <p style="margin-bottom: 10px; font-size: 0.9rem; color: #aaa;">Tap arena area to <span style="color: var(--pink); font-weight: bold;">JUMP OVER</span> approaching vocabulary asteroids!</p>
+            
+            <div class="dash-arena" id="jump-arena-clicker">
+                <div class="dash-rocket" id="player-rocket">🚀</div>
+                <div class="dash-obstacle" id="obstacle-rock">---</div>
+                <div class="dash-floor"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="feedback-toast" id="toast-window"></div>
+
+    <script>
+        const vocabularyDB = [
+            { id: 1, word: "CHOP", tool: "🔪 Sharp Knife", graphic: "🔪", explanation: "To cut food into small pieces with a sharp knife.", example: '"Chop the cosmic onions carefully!"' },
+            { id: 2, word: "WHISK", tool: "🌪️ Metal Whisk", graphic: "🌪️", explanation: "To mix liquids or eggs very fast until light and fluffy.", example: '"Whisk the nebula eggs for breakfast!"' },
+            { id: 3, word: "BOIL", tool: "♨️ Deep Pot", graphic: "♨️", explanation: "To cook things in very hot water that bubbles continuously.", example: '"Boil the alien pasta at maximum heat!"' },
+            { id: 4, word: "BAKE", tool: "🍞 Solar Oven", graphic: "🍞", explanation: "To cook food inside a closed hot box using dry air.", example: '"Bake the sweet galaxy bread inside the oven!"' },
+            { id: 5, word: "GRATE", tool: "🟨 Metal Grater", graphic: "🟨", explanation: "To break food into tiny thin shreds by rubbing it on metal.", example: '"Grate the meteor cheese over the pizza!"' },
+            { id: 6, word: "FRY", tool: "🍳 Skillet Pan", graphic: "🍳", explanation: "To cook food in hot boiling oil or melted fat.", example: '"Fry the stardust fish in a shallow pan!"' }
+        ];
+
+        let indexTracker = 0;
+        let gameLoopTimer = null;
+        let currentScore = 0;
+        let currentCombo = 0;
+
+        // Sound System Engine
+        const spaceAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function outputSynthSound(soundType) {
+            const osc = spaceAudioCtx.createOscillator();
+            const gain = spaceAudioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(spaceAudioCtx.destination);
+
+            if (soundType === 'jump') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(320, spaceAudioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(850, spaceAudioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.08, spaceAudioCtx.currentTime);
+                osc.start(); osc.stop(spaceAudioCtx.currentTime + 0.12);
+            } else if (soundType === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, spaceAudioCtx.currentTime);
+                osc.frequency.setValueAtTime(1200, spaceAudioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.1, spaceAudioCtx.currentTime);
+                osc.start(); osc.stop(spaceAudioCtx.currentTime + 0.16);
+            } else if (soundType === 'crash') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, spaceAudioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(40, spaceAudioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.18, spaceAudioCtx.currentTime);
+                osc.start(); osc.stop(spaceAudioCtx.currentTime + 0.3);
+            }
+        }
+
+        function presentToast(msg, dynamicState) {
+            const windowEl = document.getElementById('toast-window');
+            windowEl.innerText = msg;
+            windowEl.className = "feedback-toast show";
+            
+            if (dynamicState === 'good') {
+                windowEl.style.background = 'var(--cyan)';
+                windowEl.style.color = '#000000';
+                outputSynthSound('correct');
+            } else {
+                windowEl.style.background = 'var(--pink)';
+                windowEl.style.color = '#ffffff';
+                outputSynthSound('crash');
+            }
+            setTimeout(() => { windowEl.classList.remove('show'); }, 1500);
+        }
+
+        function switchDeck(panelId, btnSource) {
+            outputSynthSound('jump');
+            clearInterval(gameLoopTimer);
+
+            document.querySelectorAll('.deck-panel').forEach(p => p.classList.remove('active-tab'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+
+            document.getElementById(panelId).classList.add('active-tab');
+            btnSource.classList.add('active-tab');
+
+            if (panelId === 'deck-vs') initShieldVS();
+            if (panelId === 'deck-quiz') initQuizScreen();
+            if (panelId === 'deck-game') initSpaceDashGame();
+        }
+
+        // 1. FLASHCARDS SYSTEM
+        function rotateCard() {
+            outputSynthSound('jump');
+            document.getElementById('card-mesh').classList.toggle('flipped');
+        }
+
+        function advanceCardDeck() {
+            outputSynthSound('jump');
+            document.getElementById('card-mesh').classList.remove('flipped');
+            setTimeout(() => {
+                indexTracker = (indexTracker + 1) % vocabularyDB.length;
+                const node = vocabularyDB[indexTracker];
+                document.getElementById('card-term').innerText = node.word;
+                document.getElementById('card-art').innerText = node.graphic;
+                document.getElementById('card-explanation').innerText = node.explanation;
+                document.getElementById('card-usage').innerText = node.example;
+            }, 150);
+        }
+        document.getElementById('card-usage').innerText = vocabularyDB[0].example;
+
+        // 2. METEOR SHIELD DEFENSE SYSTEM (VS MODE)
+        let activeVsPair = null;
+        let vsExpectedMatch = false;
+
+        function initShieldVS() {
+            activeVsPair = vocabularyDB[Math.floor(Math.random() * vocabularyDB.length)];
+            document.getElementById('vs-ship-tool').innerText = activeVsPair.tool;
+
+            vsExpectedMatch = Math.random() > 0.5;
+            
+            if (vsExpectedMatch) {
+                document.getElementById('vs-meteor-word').innerText = activeVsPair.word;
+            } else {
+                let alternatives = vocabularyDB.filter(item => item.id !== activeVsPair.id);
+                let fakeChoice = alternatives[Math.floor(Math.random() * alternatives.length)];
+                document.getElementById('vs-meteor-word').innerText = fakeChoice.word;
+            }
+        }
+
+        function handleDefenseInput(userClickedAbsorb) {
+            if (userClickedAbsorb === vsExpectedMatch) {
+                presentToast("🛡️ Tactical Shield Success! Data Sync Complete.", "good");
+                setTimeout(initShieldVS, 1200);
+            } else {
+                presentToast("💥 Hull Hit! Mismatched tactical alignment.", "bad");
+                setTimeout(initShieldVS, 1200);
+            }
+        }
+
+        // 3. QUIZ INTERFACE
+        function initQuizScreen() {
+            const itemObj = vocabularyDB[Math.floor(Math.random() * vocabularyDB.length)];
+            document.getElementById('quiz-question-display').innerText = `Which word matches: "${itemObj.explanation}"?`;
+
+            let quizPool = [itemObj.word];
+            while (quizPool.length < 3) {
+                let wordAlt = vocabularyDB[Math.floor(Math.random() * vocabularyDB.length)].word;
+                if (!quizPool.includes(wordAlt)) quizPool.push(wordAlt);
+            }
+            quizPool.sort(() => 0.5 - Math.random());
+
+            const root = document.getElementById('quiz-options-root');
+            root.innerHTML = '';
+
+            quizPool.forEach(choiceText => {
+                let block = document.createElement('div');
+                block.className = 'quiz-option';
+                block.innerText = choiceText;
+                block.onclick = () => {
+                    if (choiceText === itemObj.word) {
+                        presentToast("🛸 Vector locked! Quiz sector cleared.", "good");
+                        setTimeout(initQuizScreen, 1500);
+                    } else {
+                        presentToast(`🚨 Transmission Failure! It was: ${itemObj.word}`, "bad");
+                    }
+                };
+                root.appendChild(block);
+            });
+        }
+
+        // 4. HYPER SPACE DASH ENGINE (DYNAMIC RUNNER MECHANICS)
+        let rocketYVelocity = 0;
+        let rocketAltitude = 0; 
+        let obstacleProgressX = -180; 
+        let currentObstacleWord = "";
+        let isJumping = false;
+        let dynamicScrollSpeed = 6.5; 
+
+        function initSpaceDashGame() {
+            const clickArea = document.getElementById('jump-arena-clicker');
+            currentScore = 0;
+            currentCombo = 0;
+            dynamicScrollSpeed = 6.5; 
+            document.getElementById('dash-score-val').innerText = currentScore;
+            document.getElementById('dash-combo-val').innerText = currentCombo + "x";
+            
+            obstacleProgressX = -180; 
+            spawnNewObstacleData();
+
+            clickArea.onclick = (e) => {
+                e.preventDefault();
+                if (!isJumping) {
+                    rocketYVelocity = 8.5; 
+                    isJumping = true;
+                    outputSynthSound('jump');
+                }
+            };
+
+            if (gameLoopTimer) clearInterval(gameLoopTimer);
+            gameLoopTimer = setInterval(renderDashPhysicsLoop, 20);
+        }
+
+        function spawnNewObstacleData() {
+            let randNode = vocabularyDB[Math.floor(Math.random() * vocabularyDB.length)];
+            currentObstacleWord = randNode.word;
+            
+            const obstacleDom = document.getElementById('obstacle-rock');
+            obstacleDom.innerText = currentObstacleWord;
+            
+            let randomPadding = Math.floor(Math.random() * 8) + 4;
+            obstacleDom.style.padding = `${randomPadding}px ${randomPadding * 2}px`;
+
+            if (dynamicScrollSpeed < 12) {
+                dynamicScrollSpeed += 0.4;
+            }
+        }
+
+        function renderDashPhysicsLoop() {
+            if (isJumping) {
+                rocketAltitude += rocketYVelocity;
+                rocketYVelocity -= 0.52; 
+
+                if (rocketAltitude <= 0) {
+                    rocketAltitude = 0;
+                    rocketYVelocity = 0;
+                    isJumping = false;
+                }
+            }
+
+            const rocketDom = document.getElementById('player-rocket');
+            rocketDom.style.bottom = (20 + rocketAltitude) + "px";
+            
+            if(isJumping) {
+                rocketDom.style.transform = `rotate(${-rocketAltitude * 4.5}deg)`;
+            } else {
+                rocketDom.style.transform = "rotate(0deg)";
+            }
+
+            obstacleProgressX += dynamicScrollSpeed; 
+            const obstacleDom = document.getElementById('obstacle-rock');
+            obstacleDom.style.right = obstacleProgressX + "px";
+
+            let obstacleLeftOffset = 460 - obstacleProgressX;
+
+            if (obstacleLeftOffset > 45 && obstacleLeftOffset < 100) {
+                if (rocketAltitude < 28) { 
+                    handleCrashImpact();
+                }
+            }
+
+            if (obstacleProgressX > 470) {
+                currentCombo++;
+                currentScore += (10 * currentCombo); 
+                
+                document.getElementById('dash-score-val').innerText = currentScore;
+                document.getElementById('dash-combo-val').innerText = currentCombo + "x";
+                
+                outputSynthSound('correct');
+                obstacleProgressX = -120;
+                spawnNewObstacleData();
+            }
+        }
+
+        function handleCrashImpact() {
+            clearInterval(gameLoopTimer);
+            presentToast(`💥 CRASH! Hit the "${currentObstacleWord}" asteroid! Combo Broken!`, "bad");
+            setTimeout(initSpaceDashGame, 1600);
+        }
+    </script>
+</body>
+</html>
